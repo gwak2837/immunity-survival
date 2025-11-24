@@ -1,107 +1,234 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cytokine Storm V3: Infinite World</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>세포 면역 살아님기</title>
     <style>
-        body { margin: 0; overflow: hidden; background-color: #050510; font-family: 'Segoe UI', sans-serif; user-select: none; touch-action: none; }
-        canvas { display: block; }
-        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-        
-        /* HUD Style */
-        .hud-panel { position: absolute; color: white; text-shadow: 0 0 5px rgba(0,0,0,0.8); }
-        #score-board { top: 20px; left: 20px; font-size: 20px; color: #ffff00; font-weight: bold; }
-        
-        /* Codon UI */
-        #codon-container { 
-            top: 20px; left: 50%; transform: translateX(-50%); 
-            display: flex; gap: 10px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 20px; border: 1px solid #444;
-        }
-        .base-slot { 
-            width: 40px; height: 40px; border-radius: 50%; border: 2px dashed #666; 
-            display: flex; align-items: center; justify-content: center; 
-            font-weight: bold; font-size: 20px; color: #888; background: #222;
-        }
-        .base-filled { border-style: solid; color: white; box-shadow: 0 0 10px currentColor; }
-        
-        /* Level Bar */
-        #level-bar-container { top: 20px; right: 20px; width: 200px; height: 15px; background: #333; border: 1px solid #666; border-radius: 10px; overflow: hidden; }
-        #level-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #00ffcc, #0088ff); transition: width 0.2s; }
-        #level-text { top: 40px; right: 20px; font-weight: bold; color: #00ffcc; }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #050510;
+        font-family: 'Segoe UI', sans-serif;
+        user-select: none;
+        touch-action: none;
+      }
+      canvas {
+        display: block;
+      }
+      #ui-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
 
-        /* Minimap (Optional visual aid) */
-        #coord-debug { bottom: 10px; right: 10px; color: #555; font-size: 12px; }
+      /* HUD Style */
+      .hud-panel {
+        position: absolute;
+        color: white;
+        text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+      }
+      #score-board {
+        top: 20px;
+        left: 20px;
+        font-size: 20px;
+        color: #ffff00;
+        font-weight: bold;
+      }
 
-        /* Messages */
-        #message-area { 
-            position: absolute; top: 25%; left: 50%; transform: translateX(-50%); 
-            text-align: center; font-size: 24px; font-weight: bold; color: white; 
-            text-shadow: 0 0 10px #fff; pointer-events: none; opacity: 0; transition: opacity 0.5s;
-        }
+      /* Codon UI */
+      #codon-container {
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 10px;
+        border-radius: 20px;
+        border: 1px solid #444;
+      }
+      .base-slot {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px dashed #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 20px;
+        color: #888;
+        background: #222;
+      }
+      .base-filled {
+        border-style: solid;
+        color: white;
+        box-shadow: 0 0 10px currentColor;
+      }
 
-        /* Modal */
-        #upgrade-modal { 
-            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-            background: rgba(10, 20, 30, 0.95); padding: 25px; border-radius: 15px; 
-            border: 2px solid #00ffcc; box-shadow: 0 0 30px rgba(0, 255, 204, 0.3); 
-            text-align: center; pointer-events: auto; width: 85%; max-width: 500px;
+      /* Level Bar */
+      #level-bar-container {
+        top: 20px;
+        right: 20px;
+        width: 200px;
+        height: 15px;
+        background: #333;
+        border: 1px solid #666;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      #level-bar {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #00ffcc, #0088ff);
+        transition: width 0.2s;
+      }
+      #level-text {
+        top: 40px;
+        right: 20px;
+        font-weight: bold;
+        color: #00ffcc;
+      }
+
+      /* Minimap (Optional visual aid) */
+      #coord-debug {
+        bottom: 10px;
+        right: 10px;
+        color: #555;
+        font-size: 12px;
+      }
+
+      /* Messages */
+      #message-area {
+        position: absolute;
+        top: 25%;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        color: white;
+        text-shadow: 0 0 10px #fff;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.5s;
+      }
+
+      /* Modal */
+      #upgrade-modal {
+        display: none;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(10, 20, 30, 0.95);
+        padding: 25px;
+        border-radius: 15px;
+        border: 2px solid #00ffcc;
+        box-shadow: 0 0 30px rgba(0, 255, 204, 0.3);
+        text-align: center;
+        pointer-events: auto;
+        width: 85%;
+        max-width: 500px;
+      }
+      .card-container {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+      .card {
+        background: #16213e;
+        border: 1px solid #444;
+        padding: 15px;
+        border-radius: 10px;
+        width: 140px;
+        cursor: pointer;
+        transition: 0.2s;
+        color: white;
+      }
+      .card:hover {
+        transform: scale(1.05);
+        border-color: #00ffcc;
+        box-shadow: 0 0 15px #00ffcc;
+      }
+
+      #joystick-area {
+        position: absolute;
+        bottom: 50px;
+        left: 50px;
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: none;
+        pointer-events: auto;
+      }
+      #joystick-knob {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 255, 204, 0.5);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+
+      @media (max-width: 768px) {
+        #joystick-area {
+          display: block;
         }
-        .card-container { display: flex; gap: 15px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
-        .card { 
-            background: #16213e; border: 1px solid #444; padding: 15px; border-radius: 10px; 
-            width: 140px; cursor: pointer; transition: 0.2s; color: white;
-        }
-        .card:hover { transform: scale(1.05); border-color: #00ffcc; box-shadow: 0 0 15px #00ffcc; }
-        
-        #joystick-area { position: absolute; bottom: 50px; left: 50px; width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 50%; display: none; pointer-events: auto; }
-        #joystick-knob { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background: rgba(0, 255, 204, 0.5); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-        
-        @media (max-width: 768px) { #joystick-area { display: block; } }
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <canvas id="gameCanvas"></canvas>
     <div id="ui-layer">
-        <div id="score-board" class="hud-panel">ATP: <span id="score">0</span></div>
-        
-        <div id="codon-container" class="hud-panel">
-            <div id="base-1" class="base-slot"></div>
-            <div id="base-2" class="base-slot"></div>
-            <div id="base-3" class="base-slot"></div>
-        </div>
+      <div id="score-board" class="hud-panel">ATP: <span id="score">0</span></div>
 
-        <div id="level-bar-container" class="hud-panel"><div id="level-bar"></div></div>
-        <div id="level-text" class="hud-panel">Lv. <span id="level">1</span></div>
-        <div id="coord-debug" class="hud-panel">Pos: 0, 0</div>
-        
-        <div id="message-area">PROTEIN SYNTHESIS!</div>
+      <div id="codon-container" class="hud-panel">
+        <div id="base-1" class="base-slot"></div>
+        <div id="base-2" class="base-slot"></div>
+        <div id="base-3" class="base-slot"></div>
+      </div>
 
-        <div id="joystick-area"><div id="joystick-knob"></div></div>
+      <div id="level-bar-container" class="hud-panel"><div id="level-bar"></div></div>
+      <div id="level-text" class="hud-panel">Lv. <span id="level">1</span></div>
+      <div id="coord-debug" class="hud-panel">Pos: 0, 0</div>
 
-        <div id="upgrade-modal">
-            <h2 style="color:#00ffcc; margin:0;">DNA Transcription (Level Up)</h2>
-            <p style="color:#aaa; font-size:14px;">유전 정보를 발현시키세요.</p>
-            <div class="card-container" id="card-container"></div>
-        </div>
+      <div id="message-area">PROTEIN SYNTHESIS!</div>
+
+      <div id="joystick-area"><div id="joystick-knob"></div></div>
+
+      <div id="upgrade-modal">
+        <h2 style="color: #00ffcc; margin: 0">DNA Transcription (Level Up)</h2>
+        <p style="color: #aaa; font-size: 14px">유전 정보를 발현시키세요.</p>
+        <div class="card-container" id="card-container"></div>
+      </div>
     </div>
 
-<script>
-    // --- Engine Setup ---
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    let width, height;
-    
-    function resize() {
+    <script>
+      // --- Engine Setup ---
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+
+      function resize() {
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
+      }
+      window.addEventListener('resize', resize);
+      resize();
 
-    // --- Game State ---
-    const state = {
+      // --- Game State ---
+      const state = {
         mode: 'playing',
         frame: 0,
         score: 0,
@@ -109,139 +236,163 @@
         exp: 0,
         nextExp: 20,
         bases: [],
-    };
+      };
 
-    // Camera
-    const camera = { x: 0, y: 0 };
+      // Camera
+      const camera = { x: 0, y: 0 };
 
-    // --- Entities ---
-    // Start at 0,0 world coordinates
-    const player = { x: 0, y: 0, r: 15, speed: 5, hp: 100, maxHp: 100, peptideChain: [] };
-    let enemies = [];
-    let bullets = [];
-    let items = [];
-    let particles = [];
-    let damageTexts = [];
+      // --- Entities ---
+      // Start at 0,0 world coordinates
+      const player = { x: 0, y: 0, r: 15, speed: 5, hp: 100, maxHp: 100, peptideChain: [] };
+      let enemies = [];
+      let bullets = [];
+      let items = [];
+      let particles = [];
+      let damageTexts = [];
 
-    // --- Inputs ---
-    const keys = {};
-    window.addEventListener('keydown', e => keys[e.code] = true);
-    window.addEventListener('keyup', e => keys[e.code] = false);
+      // --- Inputs ---
+      const keys = {};
+      window.addEventListener('keydown', (e) => (keys[e.code] = true));
+      window.addEventListener('keyup', (e) => (keys[e.code] = false));
 
-    const joystick = { active: false, dx: 0, dy: 0, startX:0, startY:0 };
-    const joyArea = document.getElementById('joystick-area');
-    const joyKnob = document.getElementById('joystick-knob');
-    joyArea.addEventListener('touchstart', e => { joystick.active = true; joystick.startX = e.touches[0].clientX; joystick.startY = e.touches[0].clientY; });
-    joyArea.addEventListener('touchmove', e => {
-        if(!joystick.active) return;
+      const joystick = { active: false, dx: 0, dy: 0, startX: 0, startY: 0 };
+      const joyArea = document.getElementById('joystick-area');
+      const joyKnob = document.getElementById('joystick-knob');
+      joyArea.addEventListener('touchstart', (e) => {
+        joystick.active = true;
+        joystick.startX = e.touches[0].clientX;
+        joystick.startY = e.touches[0].clientY;
+      });
+      joyArea.addEventListener('touchmove', (e) => {
+        if (!joystick.active) return;
         const t = e.touches[0];
         let dx = t.clientX - joystick.startX;
         let dy = t.clientY - joystick.startY;
         const dist = Math.hypot(dx, dy);
         const max = 40;
-        if(dist > max) { dx = (dx/dist)*max; dy = (dy/dist)*max; }
+        if (dist > max) {
+          dx = (dx / dist) * max;
+          dy = (dy / dist) * max;
+        }
         joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-        joystick.dx = dx/max; joystick.dy = dy/max;
-    });
-    joyArea.addEventListener('touchend', () => { joystick.active = false; joystick.dx=0; joystick.dy=0; joyKnob.style.transform = `translate(-50%, -50%)`; });
+        joystick.dx = dx / max;
+        joystick.dy = dy / max;
+      });
+      joyArea.addEventListener('touchend', () => {
+        joystick.active = false;
+        joystick.dx = 0;
+        joystick.dy = 0;
+        joyKnob.style.transform = `translate(-50%, -50%)`;
+      });
 
-    // --- Biological Mechanics ---
-    const BASES = ['A', 'T', 'G', 'C'];
-    const BASE_COLORS = { 'A': '#ff5555', 'T': '#55ff55', 'G': '#5555ff', 'C': '#ffff55' };
+      // --- Biological Mechanics ---
+      const BASES = ['A', 'T', 'G', 'C'];
+      const BASE_COLORS = { A: '#ff5555', T: '#55ff55', G: '#5555ff', C: '#ffff55' };
 
-    function collectBase(base) {
-        if(state.bases.length < 3) {
-            state.bases.push(base);
-            updateCodonUI();
-            if(state.bases.length === 3) triggerCodonEffect();
+      function collectBase(base) {
+        if (state.bases.length < 3) {
+          state.bases.push(base);
+          updateCodonUI();
+          if (state.bases.length === 3) triggerCodonEffect();
         }
-    }
+      }
 
-    function updateCodonUI() {
-        for(let i=0; i<3; i++) {
-            const slot = document.getElementById(`base-${i+1}`);
-            const char = state.bases[i];
-            if(char) {
-                slot.innerText = char;
-                slot.style.borderColor = BASE_COLORS[char];
-                slot.style.color = BASE_COLORS[char];
-                slot.className = 'base-slot base-filled';
-            } else {
-                slot.innerText = '';
-                slot.style.borderColor = '#666';
-                slot.className = 'base-slot';
-            }
+      function updateCodonUI() {
+        for (let i = 0; i < 3; i++) {
+          const slot = document.getElementById(`base-${i + 1}`);
+          const char = state.bases[i];
+          if (char) {
+            slot.innerText = char;
+            slot.style.borderColor = BASE_COLORS[char];
+            slot.style.color = BASE_COLORS[char];
+            slot.className = 'base-slot base-filled';
+          } else {
+            slot.innerText = '';
+            slot.style.borderColor = '#666';
+            slot.className = 'base-slot';
+          }
         }
-    }
+      }
 
-    function triggerCodonEffect() {
+      function triggerCodonEffect() {
         showMessage(`CODON: ${state.bases.join('')} - CYTOKINE STORM!`);
-        enemies.forEach(e => {
-            e.hp -= 50;
-            createExplosion(e.x, e.y, '#ffffff', 5);
+        enemies.forEach((e) => {
+          e.hp -= 50;
+          createExplosion(e.x, e.y, '#ffffff', 5);
         });
-        setTimeout(() => { state.bases = []; updateCodonUI(); }, 1500);
-    }
+        setTimeout(() => {
+          state.bases = [];
+          updateCodonUI();
+        }, 1500);
+      }
 
-    function showMessage(text) {
+      function showMessage(text) {
         const msg = document.getElementById('message-area');
         msg.innerText = text;
         msg.style.opacity = 1;
-        setTimeout(() => msg.style.opacity = 0, 2000);
-    }
+        setTimeout(() => (msg.style.opacity = 0), 2000);
+      }
 
-    function addPeptide() {
+      function addPeptide() {
         player.peptideChain.push({
-            x: player.x, y: player.y, 
-            color: `hsl(${Math.random()*360}, 70%, 60%)`
+          x: player.x,
+          y: player.y,
+          color: `hsl(${Math.random() * 360}, 70%, 60%)`,
         });
-    }
+      }
 
-    const weapons = {
+      const weapons = {
         antibody: { level: 1, timer: 0, cooldown: 35, damage: 15 },
-        polypeptide: { level: 0, damage: 5 }
-    };
+        polypeptide: { level: 0, damage: 5 },
+      };
 
-    // --- Core Logic ---
+      // --- Core Logic ---
 
-    // Updated Spawning: Relative to Camera
-    function spawnEnemy() {
-        if(state.frame % 30 === 0) {
-            const angle = Math.random() * Math.PI * 2;
-            // Spawn just outside the screen view
-            const spawnRadius = Math.max(width, height) / 2 + 100; 
-            
-            // Antigen Type: 0=Circle, 1=Square, 2=Triangle
-            const antigenType = Math.floor(Math.random() * 3); 
-            
-            enemies.push({
-                x: player.x + Math.cos(angle) * spawnRadius,
-                y: player.y + Math.sin(angle) * spawnRadius,
-                hp: 20 + (state.level * 5),
-                speed: 1.5 + Math.random(),
-                radius: 12,
-                antigen: antigenType, 
-                color: antigenType === 0 ? '#ff0055' : (antigenType === 1 ? '#00ccff' : '#ccff00')
-            });
+      // Updated Spawning: Relative to Camera
+      function spawnEnemy() {
+        if (state.frame % 30 === 0) {
+          const angle = Math.random() * Math.PI * 2;
+          // Spawn just outside the screen view
+          const spawnRadius = Math.max(width, height) / 2 + 100;
+
+          // Antigen Type: 0=Circle, 1=Square, 2=Triangle
+          const antigenType = Math.floor(Math.random() * 3);
+
+          enemies.push({
+            x: player.x + Math.cos(angle) * spawnRadius,
+            y: player.y + Math.sin(angle) * spawnRadius,
+            hp: 20 + state.level * 5,
+            speed: 1.5 + Math.random(),
+            radius: 12,
+            antigen: antigenType,
+            color: antigenType === 0 ? '#ff0055' : antigenType === 1 ? '#00ccff' : '#ccff00',
+          });
         }
-    }
+      }
 
-    function spawnItem(x, y, type) {
-        items.push({ x, y, type, vx: (Math.random()-0.5)*2, vy: (Math.random()-0.5)*2, life: 1200 });
-    }
+      function spawnItem(x, y, type) {
+        items.push({ x, y, type, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, life: 1200 });
+      }
 
-    function update() {
-        if(state.mode !== 'playing') return;
+      function update() {
+        if (state.mode !== 'playing') return;
 
         // 1. Movement (No boundaries)
-        let dx = 0, dy = 0;
+        let dx = 0,
+          dy = 0;
         if (keys['ArrowUp'] || keys['KeyW']) dy = -1;
         if (keys['ArrowDown'] || keys['KeyS']) dy = 1;
         if (keys['ArrowLeft'] || keys['KeyA']) dx = -1;
         if (keys['ArrowRight'] || keys['KeyD']) dx = 1;
-        if (joystick.active) { dx = joystick.dx; dy = joystick.dy; }
-        else if(dx!==0 || dy!==0) { const l = Math.hypot(dx,dy); dx/=l; dy/=l; }
-        
+        if (joystick.active) {
+          dx = joystick.dx;
+          dy = joystick.dy;
+        } else if (dx !== 0 || dy !== 0) {
+          const l = Math.hypot(dx, dy);
+          dx /= l;
+          dy /= l;
+        }
+
         player.x += dx * player.speed;
         player.y += dy * player.speed;
 
@@ -257,124 +408,149 @@
         let prevX = player.x;
         let prevY = player.y;
         player.peptideChain.forEach((seg) => {
-            const dist = Math.hypot(prevX - seg.x, prevY - seg.y);
-            const targetDist = 15;
-            if(dist > targetDist) {
-                const angle = Math.atan2(prevY - seg.y, prevX - seg.x);
-                seg.x += Math.cos(angle) * (dist - targetDist) * 0.5;
-                seg.y += Math.sin(angle) * (dist - targetDist) * 0.5;
-            }
-            prevX = seg.x;
-            prevY = seg.y;
+          const dist = Math.hypot(prevX - seg.x, prevY - seg.y);
+          const targetDist = 15;
+          if (dist > targetDist) {
+            const angle = Math.atan2(prevY - seg.y, prevX - seg.x);
+            seg.x += Math.cos(angle) * (dist - targetDist) * 0.5;
+            seg.y += Math.sin(angle) * (dist - targetDist) * 0.5;
+          }
+          prevX = seg.x;
+          prevY = seg.y;
 
-            // Chain Collision
-            enemies.forEach(e => {
-                if(Math.hypot(e.x - seg.x, e.y - seg.y) < e.radius + 8) {
-                    if(state.frame % 10 === 0) { 
-                        e.hp -= weapons.polypeptide.damage;
-                        addDamageText(e.x, e.y, weapons.polypeptide.damage, '#fff');
-                    }
-                }
-            });
+          // Chain Collision
+          enemies.forEach((e) => {
+            if (Math.hypot(e.x - seg.x, e.y - seg.y) < e.radius + 8) {
+              if (state.frame % 10 === 0) {
+                e.hp -= weapons.polypeptide.damage;
+                addDamageText(e.x, e.y, weapons.polypeptide.damage, '#fff');
+              }
+            }
+          });
         });
 
         // 4. Weapons
         weapons.antibody.timer++;
-        if(weapons.antibody.timer > weapons.antibody.cooldown) {
-            // Find nearest enemy within range
-            let target = null;
-            let minDist = 600; // Search range
-            for(let e of enemies) {
-                let d = Math.hypot(e.x - player.x, e.y - player.y);
-                if(d < minDist) { minDist = d; target = e; }
+        if (weapons.antibody.timer > weapons.antibody.cooldown) {
+          // Find nearest enemy within range
+          let target = null;
+          let minDist = 600; // Search range
+          for (let e of enemies) {
+            let d = Math.hypot(e.x - player.x, e.y - player.y);
+            if (d < minDist) {
+              minDist = d;
+              target = e;
             }
+          }
 
-            if(target) {
-                const angle = Math.atan2(target.y - player.y, target.x - player.x);
-                bullets.push({
-                    x: player.x, y: player.y,
-                    vx: Math.cos(angle)*8, vy: Math.sin(angle)*8,
-                    life: 120, damage: weapons.antibody.damage
-                });
-                weapons.antibody.timer = 0;
-            }
+          if (target) {
+            const angle = Math.atan2(target.y - player.y, target.x - player.x);
+            bullets.push({
+              x: player.x,
+              y: player.y,
+              vx: Math.cos(angle) * 8,
+              vy: Math.sin(angle) * 8,
+              life: 120,
+              damage: weapons.antibody.damage,
+            });
+            weapons.antibody.timer = 0;
+          }
         }
 
         // 5. Bullets
         bullets.forEach((b, i) => {
-            b.x += b.vx; b.y += b.vy; b.life--;
-            if(b.life <= 0) bullets.splice(i,1);
+          b.x += b.vx;
+          b.y += b.vy;
+          b.life--;
+          if (b.life <= 0) bullets.splice(i, 1);
         });
 
         // 6. Enemies
         enemies.forEach((e, i) => {
-            const angle = Math.atan2(player.y - e.y, player.x - e.x);
-            e.x += Math.cos(angle) * e.speed;
-            e.y += Math.sin(angle) * e.speed;
+          const angle = Math.atan2(player.y - e.y, player.x - e.x);
+          e.x += Math.cos(angle) * e.speed;
+          e.y += Math.sin(angle) * e.speed;
 
-            // Despawn if too far (optimization)
-            if(Math.hypot(player.x - e.x, player.y - e.y) > 2000) {
-                 enemies.splice(i, 1); return;
-            }
+          // Despawn if too far (optimization)
+          if (Math.hypot(player.x - e.x, player.y - e.y) > 2000) {
+            enemies.splice(i, 1);
+            return;
+          }
 
-            // Hit by Bullet
-            for(let bi = bullets.length - 1; bi >= 0; bi--) {
-                let b = bullets[bi];
-                if(Math.hypot(b.x - e.x, b.y - e.y) < e.radius + 5) {
-                    e.hp -= b.damage;
-                    addDamageText(e.x, e.y, b.damage, '#00ffff');
-                    bullets.splice(bi, 1);
-                    createExplosion(e.x, e.y, '#00ffff', 3);
-                    break;
-                }
+          // Hit by Bullet
+          for (let bi = bullets.length - 1; bi >= 0; bi--) {
+            let b = bullets[bi];
+            if (Math.hypot(b.x - e.x, b.y - e.y) < e.radius + 5) {
+              e.hp -= b.damage;
+              addDamageText(e.x, e.y, b.damage, '#00ffff');
+              bullets.splice(bi, 1);
+              createExplosion(e.x, e.y, '#00ffff', 3);
+              break;
             }
+          }
 
-            if(e.hp <= 0) {
-                enemies.splice(i, 1);
-                createExplosion(e.x, e.y, e.color, 8);
-                spawnItem(e.x, e.y, 'atp');
-                if(Math.random() < 0.2) spawnItem(e.x, e.y, BASES[Math.floor(Math.random()*4)]);
-                if(Math.random() < 0.15) spawnItem(e.x, e.y, 'amino');
-            }
+          if (e.hp <= 0) {
+            enemies.splice(i, 1);
+            createExplosion(e.x, e.y, e.color, 8);
+            spawnItem(e.x, e.y, 'atp');
+            if (Math.random() < 0.2) spawnItem(e.x, e.y, BASES[Math.floor(Math.random() * 4)]);
+            if (Math.random() < 0.15) spawnItem(e.x, e.y, 'amino');
+          }
         });
 
         // 7. Items
         items.forEach((item, i) => {
-            const d = Math.hypot(player.x - item.x, player.y - item.y);
-            if(d < 150) { // Magnet range
-                item.x += (player.x - item.x) * 0.1;
-                item.y += (player.y - item.y) * 0.1;
+          const d = Math.hypot(player.x - item.x, player.y - item.y);
+          if (d < 150) {
+            // Magnet range
+            item.x += (player.x - item.x) * 0.1;
+            item.y += (player.y - item.y) * 0.1;
+          }
+          if (d < 25) {
+            items.splice(i, 1);
+            if (item.type === 'atp') {
+              state.exp += 1;
+              state.score += 1;
+              checkLevelUp();
+            } else if (BASES.includes(item.type)) {
+              collectBase(item.type);
+            } else if (item.type === 'amino') {
+              addPeptide();
+              state.score += 10;
+              addDamageText(player.x, player.y - 30, 'Amino Acid!', '#ff00cc');
             }
-            if(d < 25) {
-                items.splice(i, 1);
-                if(item.type === 'atp') {
-                    state.exp += 1; state.score += 1; checkLevelUp();
-                } else if (BASES.includes(item.type)) {
-                    collectBase(item.type);
-                } else if (item.type === 'amino') {
-                    addPeptide(); state.score += 10;
-                    addDamageText(player.x, player.y-30, "Amino Acid!", "#ff00cc");
-                }
-                updateHUD();
-            }
+            updateHUD();
+          }
         });
 
-        particles.forEach((p, i) => { p.x+=p.vx; p.y+=p.vy; p.life--; if(p.life<0) particles.splice(i,1); });
-        damageTexts.forEach((t, i) => { t.y-=1; t.life--; if(t.life<0) damageTexts.splice(i,1); });
+        particles.forEach((p, i) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life--;
+          if (p.life < 0) particles.splice(i, 1);
+        });
+        damageTexts.forEach((t, i) => {
+          t.y -= 1;
+          t.life--;
+          if (t.life < 0) damageTexts.splice(i, 1);
+        });
 
         spawnEnemy();
         state.frame++;
-    }
+      }
 
-    function checkLevelUp() {
-        if(state.exp >= state.nextExp) {
-            state.level++; state.exp = 0; state.nextExp = Math.floor(state.nextExp * 1.5);
-            state.mode = 'paused'; showUpgrade();
+      function checkLevelUp() {
+        if (state.exp >= state.nextExp) {
+          state.level++;
+          state.exp = 0;
+          state.nextExp = Math.floor(state.nextExp * 1.5);
+          state.mode = 'paused';
+          showUpgrade();
         }
-    }
+      }
 
-    // --- Rendering ---
-    function draw() {
+      // --- Rendering ---
+      function draw() {
         // Clear screen (Camera does not affect this)
         ctx.fillStyle = '#050510';
         ctx.fillRect(0, 0, width, height);
@@ -395,121 +571,174 @@
         ctx.strokeStyle = '#1a1a2e';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        for(let x = startX; x <= endX; x += gridSize) {
-            ctx.moveTo(x, startY); ctx.lineTo(x, endY);
+        for (let x = startX; x <= endX; x += gridSize) {
+          ctx.moveTo(x, startY);
+          ctx.lineTo(x, endY);
         }
-        for(let y = startY; y <= endY; y += gridSize) {
-            ctx.moveTo(startX, y); ctx.lineTo(endX, y);
+        for (let y = startY; y <= endY; y += gridSize) {
+          ctx.moveTo(startX, y);
+          ctx.lineTo(endX, y);
         }
         ctx.stroke();
 
         // Items
-        items.forEach(item => {
-            if(item.type === 'atp') {
-                ctx.fillStyle = '#ffff00';
-                ctx.beginPath(); ctx.arc(item.x, item.y, 4, 0, Math.PI*2); ctx.fill();
-            } else if(item.type === 'amino') {
-                ctx.fillStyle = '#ff00cc'; 
-                ctx.beginPath(); ctx.arc(item.x, item.y, 6, 0, Math.PI*2); ctx.fill();
-            } else { 
-                ctx.fillStyle = BASE_COLORS[item.type];
-                ctx.font = 'bold 16px Arial'; ctx.fillText(item.type, item.x-5, item.y+5);
-            }
+        items.forEach((item) => {
+          if (item.type === 'atp') {
+            ctx.fillStyle = '#ffff00';
+            ctx.beginPath();
+            ctx.arc(item.x, item.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (item.type === 'amino') {
+            ctx.fillStyle = '#ff00cc';
+            ctx.beginPath();
+            ctx.arc(item.x, item.y, 6, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = BASE_COLORS[item.type];
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText(item.type, item.x - 5, item.y + 5);
+          }
         });
 
         // Peptide Tail
-        player.peptideChain.forEach(seg => {
-            ctx.fillStyle = seg.color;
-            ctx.beginPath(); ctx.arc(seg.x, seg.y, 6, 0, Math.PI*2); ctx.fill();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth=1; ctx.stroke();
+        player.peptideChain.forEach((seg) => {
+          ctx.fillStyle = seg.color;
+          ctx.beginPath();
+          ctx.arc(seg.x, seg.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1;
+          ctx.stroke();
         });
 
         // Player
         ctx.fillStyle = '#00ffcc';
-        ctx.shadowBlur = 15; ctx.shadowColor = '#00ffcc';
-        ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#00ffcc';
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+        ctx.fill();
         ctx.shadowBlur = 0;
 
         // Enemies
-        enemies.forEach(e => {
-            ctx.fillStyle = e.color;
-            ctx.beginPath();
-            if(e.antigen === 0) ctx.arc(e.x, e.y, e.radius, 0, Math.PI*2);
-            else if (e.antigen === 1) ctx.rect(e.x-e.radius, e.y-e.radius, e.radius*2, e.radius*2);
-            else { 
-                ctx.moveTo(e.x, e.y-e.radius);
-                ctx.lineTo(e.x+e.radius, e.y+e.radius);
-                ctx.lineTo(e.x-e.radius, e.y+e.radius);
-            }
-            ctx.fill();
+        enemies.forEach((e) => {
+          ctx.fillStyle = e.color;
+          ctx.beginPath();
+          if (e.antigen === 0) ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+          else if (e.antigen === 1) ctx.rect(e.x - e.radius, e.y - e.radius, e.radius * 2, e.radius * 2);
+          else {
+            ctx.moveTo(e.x, e.y - e.radius);
+            ctx.lineTo(e.x + e.radius, e.y + e.radius);
+            ctx.lineTo(e.x - e.radius, e.y + e.radius);
+          }
+          ctx.fill();
         });
 
         // Bullets
-        ctx.strokeStyle = '#00ffff'; ctx.lineWidth = 3;
-        bullets.forEach(b => {
-            ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(state.frame * 0.2);
-            ctx.beginPath();
-            ctx.moveTo(0, 5); ctx.lineTo(0, -2); ctx.lineTo(-4, -6); ctx.moveTo(0, -2); ctx.lineTo(4, -6);
-            ctx.stroke(); ctx.restore();
+        ctx.strokeStyle = '#00ffff';
+        ctx.lineWidth = 3;
+        bullets.forEach((b) => {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(state.frame * 0.2);
+          ctx.beginPath();
+          ctx.moveTo(0, 5);
+          ctx.lineTo(0, -2);
+          ctx.lineTo(-4, -6);
+          ctx.moveTo(0, -2);
+          ctx.lineTo(4, -6);
+          ctx.stroke();
+          ctx.restore();
         });
 
         // Particles
-        particles.forEach(p => {
-            ctx.fillStyle = p.color; ctx.globalAlpha = p.life/20;
-            ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+        particles.forEach((p) => {
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.life / 20;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
         });
 
         // Damage Text (World Space)
-        damageTexts.forEach(t => {
-            ctx.fillStyle = t.color; ctx.font = 'bold 14px Arial'; ctx.fillText(t.text, t.x, t.y);
+        damageTexts.forEach((t) => {
+          ctx.fillStyle = t.color;
+          ctx.font = 'bold 14px Arial';
+          ctx.fillText(t.text, t.x, t.y);
         });
 
         ctx.restore();
         // --- WORLD SPACE END ---
-    }
+      }
 
-    function loop() {
+      function loop() {
         update();
         draw();
         requestAnimationFrame(loop);
-    }
+      }
 
-    // --- Helpers ---
-    function createExplosion(x, y, color, n) {
-        for(let i=0; i<n; i++) particles.push({x, y, vx:(Math.random()-0.5)*5, vy:(Math.random()-0.5)*5, life:20, color});
-    }
-    function addDamageText(x, y, text, color) {
-        damageTexts.push({x, y, text, color, life: 30});
-    }
-    function updateHUD() {
+      // --- Helpers ---
+      function createExplosion(x, y, color, n) {
+        for (let i = 0; i < n; i++)
+          particles.push({ x, y, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5, life: 20, color });
+      }
+      function addDamageText(x, y, text, color) {
+        damageTexts.push({ x, y, text, color, life: 30 });
+      }
+      function updateHUD() {
         document.getElementById('score').innerText = state.score;
         document.getElementById('level').innerText = state.level;
-        const pct = Math.min(100, (state.exp/state.nextExp)*100);
+        const pct = Math.min(100, (state.exp / state.nextExp) * 100);
         document.getElementById('level-bar').style.width = `${pct}%`;
-    }
+      }
 
-    function showUpgrade() {
+      function showUpgrade() {
         const modal = document.getElementById('upgrade-modal');
         const container = document.getElementById('card-container');
         container.innerHTML = '';
         const upgrades = [
-            {name:'Antibody Affinity', desc:'항체 데미지 증가', icon:'🔫', func:()=>{weapons.antibody.damage+=5;}},
-            {name:'Peptide Elongation', desc:'폴리펩타이드 길이 +3', icon:'⛓️', func:()=>{for(let i=0;i<3;i++) addPeptide();}},
-            {name:'ATP Synthase', desc:'경험치 획득량 증가', icon:'⚡', func:()=>{state.score+=50;}}
+          {
+            name: 'Antibody Affinity',
+            desc: '항체 데미지 증가',
+            icon: '🔫',
+            func: () => {
+              weapons.antibody.damage += 5;
+            },
+          },
+          {
+            name: 'Peptide Elongation',
+            desc: '폴리펩타이드 길이 +3',
+            icon: '⛓️',
+            func: () => {
+              for (let i = 0; i < 3; i++) addPeptide();
+            },
+          },
+          {
+            name: 'ATP Synthase',
+            desc: '경험치 획득량 증가',
+            icon: '⚡',
+            func: () => {
+              state.score += 50;
+            },
+          },
         ];
-        upgrades.forEach(u => {
-            const el = document.createElement('div');
-            el.className = 'card';
-            el.innerHTML = `<div style="font-size:30px">${u.icon}</div><h3>${u.name}</h3><p>${u.desc}</p>`;
-            el.onclick = () => { u.func(); modal.style.display = 'none'; state.mode = 'playing'; };
-            container.appendChild(el);
+        upgrades.forEach((u) => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `<div style="font-size:30px">${u.icon}</div><h3>${u.name}</h3><p>${u.desc}</p>`;
+          el.onclick = () => {
+            u.func();
+            modal.style.display = 'none';
+            state.mode = 'playing';
+          };
+          container.appendChild(el);
         });
         modal.style.display = 'block';
-    }
+      }
 
-    for(let i=0; i<3; i++) addPeptide();
-    loop();
-
-</script>
-</body>
+      for (let i = 0; i < 3; i++) addPeptide();
+      loop();
+    </script>
+  </body>
 </html>
